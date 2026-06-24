@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon - Edición Copa del Mundo | Cuotas de $3</title>
+    
+    <!-- السطر التالي هو المسؤول عن إظهار أيقونة أمازون في المتصفح -->
+    <link rel="icon" type="image/x-icon" href="https://www.amazon.es/favicon.ico">
+
+    <style>
+        :root {
+            --amazon-dark: #131921;
+            --amazon-light: #232f3e;
+            --amazon-orange: #ff9900;
+            --worldcup-gold: #dfb01a;
+            --worldcup-green: #006437;
+            --discount-red: #cc0c39;
+            --bg-color: #eaeded;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* الهيدر */
+        header {
+            background-color: var(--amazon-dark);
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+        .logo span { color: var(--amazon-orange); }
+        .logo-badge {
+            background-color: var(--worldcup-green);
+            color: var(--worldcup-gold);
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px 0 0 5px;
+            outline: none;
+        }
+        .search-bar button {
+            background-color: var(--amazon-orange);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* البانر الرئيسي */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--amazon-light) 30%, var(--worldcup-green) 100%);
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+            border-bottom: 5px solid var(--worldcup-gold);
+        }
+        .hero-banner h1 { margin: 0 0 10px 0; font-size: 2.3rem; color: var(--worldcup-gold); }
+        .badge-3dollar {
+            background-color: var(--discount-red);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* شريط اختيار الأقسام (Tabs) */
+        .category-tabs {
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px 0;
+            position: sticky;
+            top: 60px;
+            z-index: 999;
+        }
+        .tab-btn {
+            background-color: #f3f3f3;
+            border: 1px solid #ddd;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--amazon-dark);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover {
+            background-color: #e7e7e7;
+        }
+        .tab-btn.active {
+            background-color: var(--amazon-orange);
+            color: white;
+            border-color: var(--amazon-orange);
+            box-shadow: 0 3px 8px rgba(255, 153, 0, 0.3);
+        }
+
+        /* الحاوية والشبكة */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            min-height: 400px;
+        }
+
+        /* إخفاء الأقسام غير النشطة */
+        .category-section {
+            display: none;
+        }
+        .category-section.active {
+            display: block;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        @media (max-width: 992px) {
+            .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .category-tabs { flex-wrap: wrap; padding: 10px; }
+        }
+        @media (max-width: 576px) {
+            .products-grid { grid-template-columns: 1fr; }
+            .actions-box { flex-direction: column !important; }
+        }
+
+        /* كارت المنتج */
+        .product-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            box-sizing: border-box;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .badges-container {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+        }
+        .product-tag { background-color: var(--worldcup-green); color: white; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; }
+        .discount-tag { background-color: var(--discount-red); color: white; font-size: 11px; font-weight: bold; padding: 4px 8px; border-radius: 4px; text-align: center; }
+
+        .product-image-container {
+            width: 100%;
+            height: 220px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+        .product-image { width: 100%; height: 100%; object-fit: cover; }
+
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin: 0 0 10px 0;
+            color: #111;
+            height: 44px;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .rating { color: #ffa41c; font-size: 0.9rem; margin-bottom: 12px; }
+        .price-box { margin-bottom: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+        .installment-price { font-size: 1.6rem; color: #b12704; font-weight: bold; }
+        .cash-price-box { font-size: 0.9rem; color: #565959; margin-top: 4px; }
+        .cash-price { text-decoration: line-through; }
+
+        .actions-box { display: flex; gap: 10px; margin-top: auto; }
+        .btn {
+            flex: 1; padding: 12px 5px; text-align: center; cursor: pointer; font-weight: bold; font-size: 0.9rem; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; border: none; box-sizing: border-box; gap: 8px;
+        }
+        .details-btn { background-color: #fff; color: #111; border: 1px solid #a8b3b9; }
+        .details-btn:hover { background-color: #f7f9fa; }
+        .buy-btn { background-color: #ffd814; border: 1px solid #fcd200; color: #111; position: relative; }
+        .buy-btn:hover { background-color: #f7ca00; }
+        
+        /* كود تأثير التحميل (Spinner) */
+        .spinner {
+            display: none;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #111;
+            border-top: 2px solid transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .btn.loading .spinner {
+            display: inline-block;
+        }
+        .btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        /* الـ Modal */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background-color: #fefefe; margin: auto; padding: 25px; border: 1px solid #888; width: 90%; max-width: 650px; border-radius: 12px; position: relative; display: flex; gap: 25px;
+        }
+        .close-btn { position: absolute; top: 15px; right: 20px; color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-btn:hover { color: #000; }
+        .modal-img { width: 220px; height: 220px; object-fit: cover; border-radius: 8px; }
+        .modal-details { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+
+        footer { background-color: var(--amazon-dark); color: white; text-align: center; padding: 25px; margin-top: 60px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر -->
+    <header>
+        <a href="#" class="logo">Amazon<span>.es</span> <span class="logo-badge">Mundial 🏆</span></a>
+        <div class="search-bar">
+            <input type="text" placeholder="Buscar productos en oferta del mundial...">
+            <button>Buscar</button>
+        </div>
+        <div>Carrito (0)</div>
+    </header>
+
+    <!-- البانر الرئيسي -->
+    <div class="hero-banner">
+        <h1>Festival de la Copa del Mundo de Amazon ⚽</h1>
+        <p>¡Gran descuento del <strong>70% OFF</strong> en tecnología seleccionada!</p>
+        <div class="badge-3dollar">¡Llévatelo todo por solo $3 al mes! 💳</div>
+    </div>
+
+    <!-- شريط الأقسام الذكي (Tabs) -->
+    <div class="category-tabs">
+        <button class="tab-btn active" onclick="switchTab('moviles')">Móviles</button>
+        <button class="tab-btn" onclick="switchTab('relojes')">Relojes Inteligentes</button>
+        <button class="tab-btn" onclick="switchTab('auriculares')">Auriculares</button>
+        <button class="tab-btn" onclick="switchTab('laptops')">Portátiles</button>
+    </div>
+
+    <!-- الحاوية الأساسية -->
+    <div class="container">
+
+        <!-- قسم الموبايلات (نشط افتراضياً) -->
+        <section id="moviles" class="category-section active">
+            <div class="products-grid">
+                <!-- منتج 1 -->
+                <div class="product-card">
+                    <div class="badges-container"><span class="product-tag">Top</span><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://tradelinestores.s3.amazonaws.com/media/product_images/05e0d64b-eb36-4117-94f9-5ab72e180a1d.png" class="product-image" id="img-m1"></div>
+                    <h3 class="product-name" id="name-m1">iPhone 17 Pro Max</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (4.9)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,600</span> | Ahora: $1,199</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('m1', 'Apple iPhone 17 Pro Max (256 GB) - Cosmic Orange con Face ID | Impuestos pagados | 2 años de garantía oficial.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+                </div>
+                <!-- منتج 2 -->
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://upgrade.me/images/thumbs/000/0009538_apple-iphone-16-pro-max.webp" class="product-image" id="img-m2"></div>
+                    <h3 class="product-name" id="name-m2">iPhone 16 Pro Max</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.7)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$2000</span> | Ahora: $1,199</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('m2', 'Apple iPhone 17 Pro (256 GB) - Naranja Cósmico con Face ID | Impuestos pagados | 2 años de garantía oficial.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+                </div>
+                <!-- منتج 3 -->
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://alsheikhstores.com/wp-content/uploads/2026/02/Al-Sheikh-Stores-Samsung-Galaxy-S26-Ultra-5G-Dual-SIM-eSIM-Cobalt-Violet-Galaxy-AI.webp" class="product-image" id="img-m3"></div>
+                    <h3 class="product-name" id="name-m3">Samsung Galaxy S26 Ultra</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,600</span> | Ahora: $1,299</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('m3', 'Samsung Galaxy S26 Ultra con IA, 256 GB de almacenamiento, 12 GB de RAM, procesador personalizado (AP), pantalla de privacidad integrada, Asistente Fotográfico (Photo Assist), cámara de 200 MP, batería de 5000 mAh, color Violeta Cobalto – Garantía de 1 año / Versión local.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://images.samsung.com/bd/smartphones/galaxy-s25-ultra/buy/product_color_silverBlue_MO.png?imbypass=true" class="product-image" id="img-s332"></div>
+                    <h3 class="product-name" id="name-s332">Samsung Galaxy S25 Ultra</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$2000</span> | Ahora: $1,299</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s332', 'Samsung Galaxy S25 Ultra AI Phone, 512 GB de almacenamiento, 12 GB de RAM, color Negro Titanio, smartphone Android, cámara de 200 MP, S Pen, batería de larga duración, 1 año de garantía / versión local')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://www.notebookcheck.net/fileadmin/Notebooks/News/_nc5/Google_Pixel_11_Pro_XL_Case3.jpg" class="product-image" id="img-s444"></div>
+                    <h3 class="product-name" id="name-s444">Google Pixel 11 Pro XL</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,500</span> | Ahora: $1,249</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s444', 'Google Pixel 11 Pro XL (no oficial aún) es un smartphone de gama alta esperado con pantalla OLED de 6.7–6.9 pulgadas, procesador Google Tensor de nueva generación, cámara avanzada con inteligencia artificial, batería de larga duración y sistema Android puro con actualizaciones rápidas.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://www.guru3d.com/data/publish/225/b5b3f0a1163cd5d87945651acc703fbbefe52c/xiaomi_15_ultra_launch_event_8_2048x1153.webp" class="product-image" id="img-s432"></div>
+                    <h3 class="product-name" id="name-s432">Xiaomi 16 Ultra</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,700</span> | Ahora: $1,199</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s432', 'Xiaomi 16 Ultra es un smartphone de gama alta esperado con pantalla AMOLED de alta resolución, procesador Snapdragon de última generación, cámara avanzada con óptica Leica, batería potente con carga ultrarrápida y un sistema enfocado en rendimiento y fotografía profesional.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://erp.jomla.ae/web/image/product.template/986491/image_1920?unique=700803a" class="product-image" id="img-s156"></div>
+                    <h3 class="product-name" id="name-s156">Xiaomi 15 Ultra</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,250</span> | Ahora: $1,099</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s156', 'Xiaomi 15 Ultra es un smartphone de gama alta con pantalla AMOLED LTPO, procesador Snapdragon 8 Gen 3, cámara profesional con óptica Leica, batería de gran capacidad con carga rápida y un rendimiento potente enfocado en fotografía y uso intensivo.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://ennap.com/cdn/shop/files/OnePlus_15_Dual_SIM_5G_Infinite_Black_Global_india.png?v=1781762320&width=1946" class="product-image" id="img-s798"></div>
+                    <h3 class="product-name" id="name-s798">OnePlus 15</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,100</span> | Ahora: $899</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s798', 'OnePlus 15 es un smartphone de gama alta esperado con pantalla AMOLED de alta frecuencia de actualización, procesador Snapdragon de última generación, cámara mejorada, carga rápida muy potente y un rendimiento fluido con OxygenOS.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://miamicenters.com/wp-content/uploads/2026/01/HONOR-Magic-8-Pro-512-12GB-Sky-Cyan-copy.webp" class="product-image" id="img-s654"></div>
+                    <h3 class="product-name" id="name-s654">HONOR Magic8 Pro</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,200</span> | Ahora: $799</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s654', 'HONOR Magic8 Pro es un smartphone de gama alta esperado con pantalla OLED de alta resolución, procesador de última generación, cámara avanzada con IA, batería de larga duración y carga rápida, enfocado en fotografía y rendimiento premium.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم الساعات -->
+        <section id="relojes" class="category-section">
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="badges-container"><span class="product-tag">Oficial</span><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://m.media-amazon.com/images/I/61wyboIhKsL._AC_UF1000,1000_QL80_.jpg" class="product-image" id="img-s1"></div>
+                    <h3 class="product-name" id="name-s1">Apple Watch Series 10</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (4.8)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$650</span> | Ahora: $399</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s1', 'Apple Watch Series 10 es un smartwatch avanzado con pantalla más grande y brillante, chip más rápido, funciones mejoradas de salud (frecuencia cardíaca, ECG, sueño), detección de actividad física y integración total con el iPhone.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://smartkoshk.com/cdn/shop/files/98483ED9-4FC3-43DE-B63F-48B73AADD3E8.webp?v=1765595465&width=1080" class="product-image" id="img-s770"></div>
+                    <h3 class="product-name" id="name-s770">Apple Watch Ultra 2</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1000</span> | Ahora: $799</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s770', 'Apple Watch Ultra 2 es un reloj inteligente premium con diseño resistente de titanio, pantalla muy brillante, GPS de alta precisión, batería de larga duración y funciones avanzadas para deportes extremos, buceo y salud.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://telfonak.com/wp-content/uploads/2023/06/watchse2.jpg" class="product-image" id="img-s100"></div>
+                    <h3 class="product-name" id="name-s100">Apple Watch SE (2nd Gen)</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$700</span> | Ahora: $249</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s100', 'Apple Watch SE (2nd Gen) es un smartwatch económico de Apple con funciones básicas de salud y fitness, detección de actividad, notificaciones del iPhone y un rendimiento rápido con chip S8, ideal para uso diario.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://cdn.salla.sa/RAzdev/89522646-ce80-4a34-93a8-3141e0519586-1000x799.70760233918-gbucyfoKbHgUroRc1PhTv3y3WDPaVHmH57W7HbrX.jpg" class="product-image" id="img-s107"></div>
+                    <h3 class="product-name" id="name-s107">Samsung Galaxy Watch 7</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$480</span> | Ahora: $299</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s107', 'Samsung Galaxy Watch 7 es un smartwatch con pantalla AMOLED, sensores avanzados de salud (frecuencia cardíaca, sueño, oxígeno en sangre), seguimiento deportivo preciso y sistema Wear OS con integración total con teléfonos Android.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://ennap.com/cdn/shop/files/ae-galaxy-watch-ultra-2025-l705-sm-l705fzb1xsg-547644863.jpg?v=1781530750&width=1946" class="product-image" id="img-s000"></div>
+                    <h3 class="product-name" id="name-s000">Samsung Galaxy Watch Ultra</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,400</span> | Ahora: $649</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s000', 'Samsung Galaxy Watch Ultra es un smartwatch premium y resistente con diseño de titanio, pantalla AMOLED muy brillante, GPS avanzado, batería de larga duración y funciones de salud y deporte extremo para condiciones exigentes.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://m.media-amazon.com/images/I/71QB692BWwL.jpg" class="product-image" id="img-s008"></div>
+                    <h3 class="product-name" id="name-s008">Samsung Galaxy Watch 6 Classic</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$900</span> | Ahora: $399</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s008', 'Samsung Galaxy Watch 6 Classic es un smartwatch elegante con bisel giratorio, pantalla AMOLED, funciones avanzadas de salud y fitness, seguimiento del sueño y rendimiento fluido con Wear OS.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTEn3sZ3ccDN4Ib2MWpTC8Jf2dq9hZZxGGEYw&s" class="product-image" id="img-s004"></div>
+                    <h3 class="product-name" id="name-s004">Google Pixel Watch 3</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$700</span> | Ahora: $349</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s004', 'Google Pixel Watch 3 es un smartwatch con diseño elegante, pantalla AMOLED, integración profunda con Google, funciones avanzadas de salud y fitness, y sistema Wear OS con inteligencia artificial mejorada.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://m.media-amazon.com/images/I/51gymICfHeL._AC_UF350,350_QL80_.jpg" class="product-image" id="img-s404"></div>
+                    <h3 class="product-name" id="name-s404">Garmin Fenix 8</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$2,300</span> | Ahora: $999</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s404', 'Garmin Fenix 8 es un reloj deportivo premium con GPS de alta precisión, batería de larga duración, mapas integrados, sensores avanzados de salud y funciones para deportes extremos y outdoor.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://m.media-amazon.com/images/I/717zR-w0IgL.jpg" class="product-image" id="img-s507"></div>
+                    <h3 class="product-name" id="name-s507">Garmin Forerunner 965</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1,800</span> | Ahora: $599</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s507', 'Garmin Forerunner 965 es un smartwatch deportivo de alta gama con pantalla AMOLED, GPS preciso, métricas avanzadas de entrenamiento, seguimiento de salud y batería de larga duración para corredores y atletas.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://pimcdn.sharafdg.com/cdn-cgi/image/width=600,height=600,fit=pad,format=webp,quality=70/images/S400901898_1?1779449059" class="product-image" id="img-s101"></div>
+                    <h3 class="product-name" id="name-s101">Huawei Watch GT 5 Pro</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$650</span> | Ahora: $279</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s101', 'Huawei Watch GT 5 Pro es un smartwatch premium con diseño elegante, pantalla AMOLED, monitoreo avanzado de salud, GPS preciso, batería de larga duración y funciones deportivas completas.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم السماعات -->
+        <section id="auriculares" class="category-section">
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/airpods-pro-2.png" class="product-image" id="img-a1"></div>
+                    <h3 class="product-name" id="name-a1">Apple AirPods Pro 2</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (4.9)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$600</span> | Ahora: $249</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('a1', 'Apple AirPods Pro 2 son auriculares inalámbricos con cancelación activa de ruido, audio espacial, chip H2 para mejor calidad de sonido, modo transparencia y integración perfecta con dispositivos Apple.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://image.coolblue.nl/max/624xauto/content/81b82ab79f38afccec7ac317a2c2d66b" class="product-image" id="img-s010"></div>
+                    <h3 class="product-name" id="name-s010">Apple AirPods 3</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$400</span> | Ahora: $129</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s010', 'Apple AirPods 3 son auriculares inalámbricos con diseño abierto, audio espacial, buen equilibrio de sonido, resistencia al sudor y batería mejorada con integración fluida en el ecosistema Apple.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://images.samsung.com/eg/galaxy-buds3-pro/feature/galaxy-buds3-pro-new-design-video-endframe-mo.jpg?imbypass=true" class="product-image" id="img-s012"></div>
+                    <h3 class="product-name" id="name-s012">Samsung Galaxy Buds 3 Pro</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$650</span> | Ahora: $249</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s012', 'Samsung Galaxy Buds 3 Pro son auriculares inalámbricos premium con cancelación activa de ruido, sonido de alta calidad, audio 360, micrófonos mejorados para llamadas y integración con dispositivos Samsung.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://sm.pcmag.com/t/pcmag_me/review/s/sony-wf-10/sony-wf-1000xm5_3hrs.1200.jpg" class="product-image" id="img-s0122"></div>
+                    <h3 class="product-name" id="name-s0122">Sony WF-1000XM5</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$750</span> | Ahora: $299</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s0122', 'Sony WF-1000XM5 son auriculares inalámbricos premium con una de las mejores cancelaciones de ruido del mercado, sonido de alta fidelidad, diseño compacto y batería optimizada para uso prolongado.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://m.media-amazon.com/images/I/61Q1lrV8zTL._AC_UF894,1000_QL80_.jpg" class="product-image" id="img-s2000"></div>
+                    <h3 class="product-name" id="name-s2000">Google Pixel Buds Pro</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$565</span> | Ahora: $199</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s2000', 'Google Pixel Buds Pro son auriculares inalámbricos con cancelación activa de ruido, sonido equilibrado, integración con Google Assistant y buena batería para uso diario.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+                </div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=400" class="product-image" id="img-a3"></div>
+                    <h3 class="product-name" id="name-a3">Auriculares Studio Wireless</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.7)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$1000</span> | Ahora: $350</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('a3', 'Sonido de alta definición y almohadillas memory foam ultracómodas.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم اللابتوب -->
+        <section id="laptops" class="category-section">
+            <div class="products-grid">
+                                <div class="product-card">
+                    <div class="badges-container"><span class="product-tag">Reserva</span><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://m.media-amazon.com/images/I/61Ncf+Zrz1L._AC_UF894,1000_QL80_.jpg" class="product-image" id="img-l1"></div>
+                    <h3 class="product-name" id="name-l1">Portátil Ultrabook Air 14"</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (4.9)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$2,500</span> | Ahora: $1000</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('l1', 'Ultra delgada y ligera. Procesador potente de alta velocidad.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://images.dubizzle.com.eg/thumbnails/103432201-800x600.jpeg" class="product-image" id="img-s20"></div>
+                    <h3 class="product-name" id="name-s20">Razer Blade 16</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$5000</span> | Ahora: $2,399</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s20', 'Razer Blade 16 es una laptop gaming premium con pantalla de alta frecuencia de actualización, procesadores Intel de última generación, tarjetas gráficas potentes NVIDIA y diseño delgado de aluminio para alto rendimiento en juegos y creación de contenido.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3hmnAegb9JaAU554UQ4QsFA_IWXqykB0WsA&s" class="product-image" id="img-s1000"></div>
+                    <h3 class="product-name" id="name-s1000">ASUS ROG Zephyrus G14</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$2000</span> | Ahora: $1,299</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s1000', 'ASUS ROG Zephyrus G14 es una laptop gaming compacta y potente con procesador AMD Ryzen, tarjeta gráfica NVIDIA, pantalla de alta calidad y gran rendimiento en juegos y productividad en un diseño ligero.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://external-preview.redd.it/asus-rog-zephyrus-g16-2024-review-the-gaming-laptop-now-v0-6vLwd5V8GrU1aHTw3w0TjUNT-BFwyt9XulBtPEKhJPU.jpg?width=1080&crop=smart&auto=webp&s=9e4f5336bb7e5e9896f9139a96decb50cfb0df2c" class="product-image" id="img-s20000"></div>
+                    <h3 class="product-name" id="name-s20000">ASUS ROG Zephyrus G16</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$3,500</span> | Ahora: $1,699</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s20000', 'ASUS ROG Zephyrus G16 es una laptop gaming de alto rendimiento con procesadores Intel o AMD, GPU NVIDIA potente, pantalla de alta resolución y diseño delgado, ideal para juegos y creación de contenido.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://p4-ofp.static.pub//fes/cms/2025/11/25/qoz6ddjv1tlmvowl5uohwckzbo3agd519776.png" class="product-image" id="img-s223"></div>
+                    <h3 class="product-name" id="name-s223">Lenovo Legion Pro 7i Gen 10</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$3000</span> | Ahora: $2,099</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s223', 'Lenovo Legion Pro 7i Gen 10 es una laptop gaming de gama alta con procesadores Intel Core de última generación, GPU NVIDIA RTX potente, pantalla de alta frecuencia de actualización y sistema de refrigeración avanzado para rendimiento extremo.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3rrke4TFkzkUT7VtpCcp1yrIooZu1Qbg43Q&s" class="product-image" id="img-s1515"></div>
+                    <h3 class="product-name" id="name-s1515">MSI Raider 18 HX AI</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$5000</span> | Ahora: $3,699</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s1515', 'MSI Raider 18 HX AI es una laptop gaming de alto rendimiento con procesadores Intel HX, GPU NVIDIA RTX de última generación, pantalla grande de alta resolución y tecnologías de inteligencia artificial para optimizar el rendimiento en juegos.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3H6wEOejaJCUOlr4SejOWwZvSiltvSwS_8A&s" class="product-image" id="img-s232"></div>
+                    <h3 class="product-name" id="name-s232">Alienware 18 Area-51</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$5500</span> | Ahora: $3,599</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s232', 'Alienware 18 Area-51 es una laptop gaming de gama extrema con procesadores Intel de alto rendimiento, GPU NVIDIA RTX de última generación, pantalla grande de alta resolución y diseño premium enfocado en máximo rendimiento para juegos y tareas pesadas.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+</div>
+                <div class="product-card">
+                    <div class="badges-container"><span class="discount-tag">70% OFF</span></div>
+                    <div class="product-image-container"><img src="https://dlcdnwebimgs.asus.com/gain/A89AF640-83A7-4849-9BCA-837D0165D18A/w1000/h732" class="product-image" id="img-s6888"></div>
+                    <h3 class="product-name" id="name-s6888">ASUS ROG Strix SCAR 18</h3>
+                    <div class="rating">⭐⭐⭐⭐ (4.5)</div>
+                    <div class="price-box"><div class="installment-price">$3/mes</div><div class="cash-price-box">Antes: <span class="cash-price">$6,500</span> | Ahora: $4,199</div></div>
+                    <div class="actions-box">
+                        <button class="btn details-btn" onclick="openDetails('s6888', 'ASUS ROG Strix SCAR 18 es una laptop gaming de gama alta con pantalla grande de alta frecuencia de actualización, procesadores Intel de última generación, GPU NVIDIA RTX potente, sistema de refrigeración avanzado y rendimiento extremo para juegos competitivos.')">Ver detalles</button>
+                        <button class="btn buy-btn" onclick="redirectToPage(this, '2.html')"><span class="spinner"></span><span class="text">Pedir</span></button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- النافذة المنبثقة للتفاصيل (Modal) -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDetails()">&times;</span>
+            <img id="modalProductImg" class="modal-img" src="" alt="Producto">
+            <div class="modal-details">
+                <h2 id="modalProductName">Nombre del Producto</h2>
+                <p id="modalProductDesc">Detalles aquí...</p>
+                <div class="price-box">
+                    <span style="font-size: 0.9rem; color:#cc0c39; font-weight: bold;">¡70% de Descuento aplicado!</span>
+                    <div class="installment-price">$3 /mes</div>
+                </div>
+                <button class="btn buy-btn" style="width: auto; padding: 10px 30px;" onclick="redirectToPage(this, '2.html')">
+                    <span class="spinner"></span><span class="text">Pedir ahora</span>
+                </button>
+            </div>
+
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- النافذة المنبثقة للتفاصيل (Modal) -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeDetails()">&times;</span>
+            <img id="modalProductImg" class="modal-img" src="" alt="Producto">
+            <div class="modal-details">
+                <h2 id="modalProductName">Nombre del Producto</h2>
+                <p id="modalProductDesc">Detalles aquí...</p>
+                <div class="price-box">
+                    <span style="font-size: 0.9rem; color:#cc0c39; font-weight: bold;">¡70% de Descuento aplicado!</span>
+                    <div class="installment-price">$3 /mes</div>
+                </div>
+                <button class="btn buy-btn" style="width: auto; padding: 10px 30px;" onclick="redirectToPage(this, '2.html')">
+                    <span class="spinner"></span><span class="text">Pedir ahora</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Todos los derechos reservados © Amazon - Campaña Especial Copa del Mundo.</p>
+    </footer>
+
+    <!-- سكربت التحكم بالتبويبات والتفاصيل والتحميل والتوجيه -->
+    <script>
+        function redirectToPage(buttonElement, targetUrl) {
+            buttonElement.classList.add('loading');
+            
+            var textSpan = buttonElement.querySelector('.text');
+            if (textSpan) {
+                textSpan.innerText = 'Cargando...';
+            }
+
+            setTimeout(function() {
+                window.location.href = targetUrl;
+            }, 3000);
+        }
+
+        function switchTab(tabId) {
+            var sections = document.querySelectorAll('.category-section');
+            sections.forEach(function(sec) { sec.classList.remove('active'); });
+
+            var tabs = document.querySelectorAll('.tab-btn');
+            tabs.forEach(function(tab) { tab.classList.remove('active'); });
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function openDetails(id, description) {
+            var prodName = document.getElementById('name-' + id).innerText;
+            var prodImg = document.getElementById('img-' + id).src;
+
+            document.getElementById('modalProductName').innerText = prodName;
+            document.getElementById('modalProductImg').src = prodImg;
+            document.getElementById('modalProductDesc').innerText = description;
+
+            document.getElementById('detailsModal').style.display = "flex";
+        }
+
+        function closeDetails() {
+            document.getElementById('detailsModal').style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            var modal = document.getElementById('detailsModal');
+            if (event.target == modal) { modal.style.display = "none"; }
+        }
+    </script>
+
+</body>
+</html>
